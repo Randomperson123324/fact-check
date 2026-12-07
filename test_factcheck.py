@@ -1,5 +1,6 @@
 """Offline tests: no network, no API key. Run with the venv python."""
 import copy
+import json
 import types
 import unittest
 
@@ -759,6 +760,68 @@ class Limits(unittest.TestCase):
                 lim.enter()  # cap reached (count is already 1)
         finally:
             fs.DAILY_CAP = old
+
+
+class Overload(unittest.TestCase):
+    """Gemini answering 503: retries with backoff, then a second model. No network and no real waiting."""
+    OK = {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]}
+
+    def run_gemini(self, answers, headers=None, fallback="gemini-3.1-flash-lite"):
+        """answers: one HTTP status per request, in order; 200 returns a usable reply."""
+        import io
+        import urllib.error
+        from unittest import mock
+        queue, urls, waits = list(answers), [], []
+
+        def urlopen(req, timeout):
+            urls.append(req.full_url)
+            code = queue.pop(0)
+            if code != 200:
+                raise urllib.error.HTTPError(req.full_url, code, "x", headers or {}, io.BytesIO())
+            return io.BytesIO(json.dumps(self.OK).encode())
+
+        with mock.patch.object(fs.urllib.request, "urlopen", urlopen), mock.patch.object(fs.time, "sleep", waits.append), \
+                mock.patch.object(fs, "GEMINI_MODEL", "gemini-3.5-flash-lite"), mock.patch.object(fs, "GEMINI_FALLBACK", fallback), \
+                mock.patch.dict("os.environ", {"GEMINI_API_KEY": "test"}), mock.patch.object(fs.sys, "stderr", io.StringIO()):
+            try:
+                out = fs.gemini_json("s", "u", 100)
+            except fs.CheckError as e:
+                out = e
+        return out, urls, waits
+
+    def test_retries_then_succeeds_on_the_same_model(self):
+        out, urls, waits = self.run_gemini([503, 503, 503, 200])
+        self.assertEqual(out, {"a": 1})
+        self.assertEqual(len(urls), 4)
+        self.assertTrue(all("gemini-3.5-flash-lite" in u for u in urls))
+        self.assertTrue(waits[0] < waits[1] < waits[2])
+
+    def test_second_model_after_the_first_stays_overloaded(self):
+        out, urls, waits = self.run_gemini([503] * 5 + [200])
+        self.assertEqual(out, {"a": 1})
+        self.assertIn("gemini-3.1-flash-lite", urls[-1])
+        self.assertLess(sum(waits), 20)
+
+    def test_both_overloaded_gives_a_plain_message_and_bounded_waiting(self):
+        out, urls, waits = self.run_gemini([503] * 7, headers={"Retry-After": "600"})
+        self.assertIsInstance(out, fs.Overloaded)
+        self.assertEqual(len(urls), 7)
+        self.assertLess(sum(waits), 30)  # a long Retry-After is capped
+
+    def test_broken_second_model_still_reports_the_overload(self):
+        out, _, _ = self.run_gemini([503] * 5 + [404])
+        self.assertIsInstance(out, fs.Overloaded)
+
+    def test_bad_key_and_quota_are_not_retried(self):
+        for code in (401, 403, 429):
+            out, urls, waits = self.run_gemini([code])
+            self.assertIsInstance(out, fs.CheckError)
+            self.assertEqual((len(urls), waits), (1, []), code)
+
+    def test_second_model_can_be_switched_off(self):
+        out, urls, _ = self.run_gemini([503] * 5, fallback="")
+        self.assertIsInstance(out, fs.Overloaded)
+        self.assertEqual(len(urls), 5)
 
 
 if __name__ == "__main__":

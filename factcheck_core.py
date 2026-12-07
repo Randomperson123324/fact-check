@@ -5,14 +5,16 @@ The API keys stay on the server. The browser only posts text to /api/check or /a
     TAVILY_API_KEY + GEMINI_API_KEY   free engine: Tavily finds pages, Gemini judges the snippets
     ANTHROPIC_API_KEY                 optional: fact-check with Claude web search instead
     PRISM_ONLY_DOMAINS                comma list of searchable sites (default: the registered outlets); empty opens the web
-    PRISM_PROVIDER, PRISM_FACTCHECK_MODEL, PRISM_GEMINI_MODEL, PRISM_DAILY_CAP, PRISM_DROP_STATE_ON_GOV, PRISM_FACTCHECK_DEMO=1
+    PRISM_PROVIDER, PRISM_FACTCHECK_MODEL, PRISM_GEMINI_MODEL, PRISM_GEMINI_FALLBACK, PRISM_DAILY_CAP, PRISM_DROP_STATE_ON_GOV, PRISM_FACTCHECK_DEMO=1
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
 import os
+import random
 import re
+import sys
 import threading
 import time
 import urllib.error
@@ -388,6 +390,10 @@ def analyze(text, client, include_state=False):
 # ---------- free engine: Tavily finds pages, Gemini judges the snippets ----------
 
 GEMINI_MODEL = os.environ.get("PRISM_GEMINI_MODEL", "gemini-3.5-flash-lite")
+# used only when GEMINI_MODEL stays overloaded (same name as GEMINI_MODEL switches it off). It must answer within the same small
+# maxOutputTokens, so pick a model whose thinking is minimal by default (thinking counts against that limit).
+GEMINI_FALLBACK = os.environ.get("PRISM_GEMINI_FALLBACK", "gemini-3.1-flash-lite")
+RETRY_WAITS = (1, 2, 4, 8)  # seconds before each retry of a 5xx answer, plus up to 1s of jitter
 MAX_RESULTS = 10
 
 QUERY_SYSTEM = """You turn a piece of Thai news text into web search queries for checking it, and classify it.
@@ -429,25 +435,41 @@ Reply with one JSON object and nothing else:
 At most __MC__ claims, __MS__ sources, __MV__ caveats."""
 
 
-def _http_json(url, headers, body, timeout, who, _retry=2):
+class Overloaded(CheckError):
+    """The service still answered 5xx after every retry: worth trying another model, unlike a bad key or quota."""
+
+
+def _wait_before_retry(error, planned):
+    """The planned backoff plus jitter (the three judging calls must not retry in step), or a short Retry-After."""
+    try:
+        asked = float(error.headers.get("Retry-After"))
+    except (AttributeError, TypeError, ValueError):
+        asked = 0
+    return max(planned + random.random(), min(asked, 4))
+
+
+def _http_json(url, headers, body, timeout, who, waits=RETRY_WAITS):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={**headers, "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code in (500, 502, 503, 504) and _retry:  # transient overload (Gemini 503 is common under three parallel calls): try again, waiting longer each time
-            time.sleep(2 * (3 - _retry))
-            return _http_json(url, headers, body, timeout, who, _retry=_retry - 1)
-        if e.code in (401, 403):
-            raise CheckError(502, f"คีย์ของ {who} ไม่ถูกต้องหรือไม่มีสิทธิ์")
-        if e.code == 429:
-            raise CheckError(429, f"เกินโควตาของ {who} ชั่วคราว ลองใหม่ภายหลัง")
-        raise CheckError(502, f"{who} ตอบกลับผิดพลาด ({e.code})")
-    except (urllib.error.URLError, TimeoutError, OSError):
-        raise CheckError(502, f"เชื่อมต่อ {who} ไม่ได้")
-    except ValueError:
-        raise CheckError(502, f"อ่านคำตอบของ {who} ไม่ได้")
+    for planned in (*waits, None):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (500, 502, 503, 504):  # transient overload (Gemini 503 is common): wait longer each time
+                if planned is None:
+                    raise Overloaded(502, f"{who} มีผู้ใช้งานมากในขณะนี้ ({e.code}) รอสักครู่แล้วลองอีกครั้ง")
+                time.sleep(_wait_before_retry(e, planned))
+                continue
+            if e.code in (401, 403):
+                raise CheckError(502, f"คีย์ของ {who} ไม่ถูกต้องหรือไม่มีสิทธิ์")
+            if e.code == 429:
+                raise CheckError(429, f"เกินโควตาของ {who} ชั่วคราว ลองใหม่ภายหลัง")
+            raise CheckError(502, f"{who} ตอบกลับผิดพลาด ({e.code})")
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise CheckError(502, f"เชื่อมต่อ {who} ไม่ได้")
+        except ValueError:
+            raise CheckError(502, f"อ่านคำตอบของ {who} ไม่ได้")
 
 
 def _loads_obj(text):
@@ -469,12 +491,22 @@ def _loads_obj(text):
 
 def gemini_json(system, user, max_tokens):
     """One Gemini call that must answer in JSON. Returns a dict, or None if the reply is not usable JSON."""
-    d = _http_json(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-                   {"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-                   {"systemInstruction": {"parts": [{"text": system}]},
-                    "contents": [{"role": "user", "parts": [{"text": user}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": max_tokens}},
-                   90, "Gemini")
+    headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+    body = {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": max_tokens}}
+    url = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent".format
+    try:
+        d = _http_json(url(GEMINI_MODEL), headers, body, 90, "Gemini")
+    except Overloaded as busy:
+        if not GEMINI_FALLBACK or GEMINI_FALLBACK == GEMINI_MODEL:
+            raise
+        print(f"Gemini: {GEMINI_MODEL} is overloaded, trying {GEMINI_FALLBACK}", file=sys.stderr)
+        try:
+            d = _http_json(url(GEMINI_FALLBACK), headers, body, 45, "Gemini", waits=(2,))
+        except CheckError as other:  # report the overload, not a problem with the stand-in model
+            print(f"Gemini: {GEMINI_FALLBACK} failed too ({other})", file=sys.stderr)
+            raise busy
     cands = d.get("candidates") or []
     if not cands:
         raise CheckError(422, "Gemini ไม่ให้คำตอบ (อาจถูกกรองเนื้อหา)")
