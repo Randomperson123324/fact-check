@@ -1,0 +1,6 @@
+__pycache__/
+.env
+.venv/
+*.tmp
+# build leftovers of the removed Next.js port, still on disk
+web-next/

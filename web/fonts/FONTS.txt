@@ -1,0 +1,14 @@
+Self-hosted because serve.py sends Content-Security-Policy: default-src 'self',
+which blocks fonts.googleapis.com and fonts.gstatic.com.
+
+These are the Google Fonts woff2 subsets, each published under the SIL Open Font
+License 1.1 (https://openfontlicense.org):
+
+- noto-serif-thai-thai.woff2          Noto Serif Thai, Thai subset, variable weight
+- geist-latin.woff2                   Geist, Latin subset, variable weight
+- hedvig-letters-serif-latin.woff2    Hedvig Letters Serif, Latin subset, weight 400
+
+Thai text uses Noto Serif Thai through the unicode-range in style.css; Latin text
+uses Geist (body) and Hedvig Letters Serif (headings and the wordmark).
+
+Copyright and licence texts: OFL-noto-serif-thai.txt, OFL-geist.txt, OFL-hedvig-letters-serif.txt

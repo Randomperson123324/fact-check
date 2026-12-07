@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PRISM · ตรวจข่าว</title><meta name="description" content="วางข่าวครั้งเดียว ดูความน่าเชื่อถือพร้อมแหล่งอ้างอิง และดูว่าสื่ออิสระ สื่อรัฐ สื่อเอกชนรายงานเรื่องนั้นอย่างไร"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tools.css"><script src="prefs.js"></script><script src="theme.js" defer></script><script src="tools.js" defer></script><script src="check.js" defer></script></head>
+<body>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+<button type="button" class="settings-btn" popovertarget="settings" aria-label="ตั้งค่า" title="ตั้งค่า"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<div id="settings" class="settings" popover role="dialog" aria-label="ตั้งค่า">
+<p class="quiet">ธีมสี</p>
+<div class="seg" role="group" aria-label="ธีมสี">
+<button type="button" data-mode-set="system" aria-pressed="true" class="active" aria-label="ตามระบบ" title="ตามระบบ"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></button>
+<button type="button" data-mode-set="light" aria-pressed="false" aria-label="สว่าง" title="สว่าง"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+<button type="button" data-mode-set="dark" aria-pressed="false" aria-label="มืด" title="มืด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+</div>
+<main class="stage" id="main"><div class="shell fc wide one">
+<header class="fc-head">
+<p class="site"><a class="brand" href="./">PRISM</a><span class="quiet">Thailand Intelligence</span><span class="prototype">ต้นแบบวิจัย</span></p>
+<h1 id="title">ข่าวนี้จริงไหม แล้วใครเล่าว่าอะไร</h1>
+<span class="title-guide" aria-hidden="true"></span>
+<div class="fold open" id="lead-fold"><div class="fold-in"><p class="lead">วางข่าวหรือข้อความที่สงสัย ครั้งเดียวได้ทั้งความน่าเชื่อถือพร้อมแหล่งอ้างอิง และมุมที่สื่อแต่ละกลุ่มรายงาน</p></div></div>
+<button type="button" id="edit" class="edit-btn" hidden>แก้ข้อความ หรือตรวจข่าวอื่น</button>
+</header>
+<form id="form" class="fc-form" novalidate>
+<div class="fold open" id="composer"><div class="fold-in">
+<label for="text" class="visually-hidden">ข่าวหรือข้อความที่ต้องการตรวจ</label>
+<textarea id="text" rows="5" maxlength="4000" placeholder="วางเนื้อหาข่าว หรือข้อความที่ส่งต่อกันมา" aria-describedby="count note"></textarea>
+<div class="fc-row"><span id="count" class="quiet">0 / 4,000</span><button type="submit" id="go">วิเคราะห์ข่าว</button></div>
+</div></div>
+<p id="status" class="fc-status" role="status"></p>
+<p id="note" class="fc-note">ผลเป็นการประเมินของ AI ไม่ใช่การยืนยันข้อเท็จจริง เปิดอ่านแหล่งอ้างอิงเองก่อนส่งต่อ ข้อความที่ส่งจะไปยังบริการ AI <span id="mode"></span></p>
+</form>
+
+<section id="result" class="fc-result" hidden aria-labelledby="verdict">
+<p id="demo-badge" class="fc-demo" hidden>ตัวอย่างสมมติ ไม่ใช่ผลวิเคราะห์จริง</p>
+<h2 id="verdict" tabindex="-1"></h2>
+<div class="fc-meters">
+<div class="meter" id="m-cred"><div class="meter-top"><span class="meter-name" id="m-cred-l">ความน่าเชื่อถือของข่าว</span><span class="meter-val"></span></div><div class="meter-track" role="meter" aria-labelledby="m-cred-l" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill"></div></div></div>
+<div class="meter" id="m-conf"><div class="meter-top"><span class="meter-name" id="m-conf-l">ความมั่นใจของ AI</span><span class="meter-val"></span></div><div class="meter-track" role="meter" aria-labelledby="m-conf-l" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill"></div></div></div>
+</div>
+<details class="fc-how"><summary>สองค่านี้ต่างกันอย่างไร</summary><div class="fold"><div class="fold-in"><p>ความน่าเชื่อถือคือข้ออ้างหลักในข่าวน่าจะจริงเพียงใดตามหลักฐานที่หาเจอ ความมั่นใจคือ AI มั่นใจในการประเมินนั้นเพียงใด ขึ้นกับจำนวน คุณภาพ และความสอดคล้องของแหล่งอ้างอิง</p></div></div></details>
+<section id="board" class="board" hidden aria-labelledby="board-h">
+<h3 id="board-h">สื่อไหนว่าอย่างไร</h3>
+<dl id="board-rows"></dl>
+<p class="quiet">เทียบกับข่าวที่คุณวาง AI ประเมินจากพาดหัวและข้อความย่อเท่านั้น ควรเปิดอ่านต้นทาง</p>
+</section>
+<p id="summary" class="fc-summary"></p>
+<details id="claims-wrap" class="fc-claims" hidden><summary>ข้ออ้างที่ AI ตรวจ <span id="claims-n"></span></summary><div class="fold"><div class="fold-in"><ul id="claims" class="fc-list"></ul></div></div></details>
+<section class="fc-sources" aria-labelledby="src-h"><h3 id="src-h">แหล่งอ้างอิง</h3><p id="excluded" class="fc-excluded" hidden></p><ul id="sources" class="fc-list"></ul><p id="no-src" class="quiet" hidden>AI ไม่พบแหล่งอ้างอิงที่ใช้ได้ จึงไม่สรุปผล</p></section>
+<section id="compare" class="cmp-block" hidden aria-labelledby="cmp-h">
+<h3 id="cmp-h">สื่อแต่ละกลุ่มรายงานเรื่องนี้อย่างไร</h3>
+<p id="cmp-sub" class="cmp-outlets">จัดกลุ่มตามเจ้าของสื่อ ระบบบรรยายสิ่งที่แต่ละกลุ่มรายงานและเน้น ไม่ตัดสินว่าสื่อไหนถูกหรือลำเอียง</p>
+<p id="cmp-err" class="cmp-err" hidden></p>
+<div id="groups" class="cmp-grid"></div>
+<div id="points" class="cmp-points"></div>
+</section>
+<ul id="caveats" class="fc-caveats" hidden></ul>
+</section>
+</div></main>
+</body>
+</html>

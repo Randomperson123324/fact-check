@@ -1,0 +1,16 @@
+/* Every <details> on the page: one chevron, one open and close style. Needs the design tokens from style.css. */
+@keyframes dd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Dropdowns: the panel eases open and shut and a chevron turns. ::details-content and interpolate-size need a recent
+   browser; older ones fall back to the fade-in below and toggle instantly. The panel's own height has to change to open,
+   so this is the one place block-size is transitioned (a disclosure cannot open any other way). */
+:root { interpolate-size: allow-keywords; }
+details { margin: 0; }
+details > summary { display: flex; align-items: center; gap: var(--space-xs); cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: ""; flex: none; inline-size: 0.5em; block-size: 0.5em; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-short) var(--ease-out); }
+details[open] > summary::before { transform: rotate(45deg); }
+details::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-long) var(--ease-out), content-visibility var(--dur-long) allow-discrete; }
+details[open]::details-content { block-size: auto; }
+@supports not selector(::details-content) { details[open] > :not(summary) { animation: dd-rise var(--dur-short) var(--ease-out) both; } }
+@media (prefers-reduced-motion: reduce) { details::details-content, details > summary::before { transition-duration: 0.01ms !important; } }

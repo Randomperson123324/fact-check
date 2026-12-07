@@ -1,0 +1,84 @@
+{
+  "_about": "Hand-kept register of who is behind each site that can appear as a source. Each entry needs a basisUrl that states it. kind is state, private or independent; name is the outlet name shown on the button; group joins sites of one publisher so they do not count as independent confirmation of each other. Sites missing here show as not specified. Never fill this from AI output. role factcheck marks a fact-checking site: it is searched by the fact-check but left out of the outlet comparison.",
+  "thaipbs.or.th": {
+    "kind": "independent",
+    "note": "ตั้งโดย พ.ร.บ. เป็นหน่วยงานของรัฐที่ไม่ใช่ส่วนราชการหรือรัฐวิสาหกิจ รายได้หลักมาจากเงินบำรุงจากภาษีสรรพสามิตสุราและยาสูบ",
+    "basisUrl": "https://www.thaipbs.or.th/org/about-us/authority/",
+    "checked": "2026-12-07",
+    "name": "Thai PBS",
+    "group": "thaipbs"
+  },
+  "thaipbsworld.com": {
+    "kind": "independent",
+    "note": "เว็บบริการข่าวภาษาอังกฤษในเครือไทยพีบีเอส ดูโครงสร้างองค์การที่ลิงก์ที่มา",
+    "basisUrl": "https://www.thaipbs.or.th/org/about-us/authority/",
+    "checked": "2026-12-07",
+    "name": "Thai PBS World",
+    "group": "thaipbs"
+  },
+  "antifakenewscenter.com": {
+    "kind": "state",
+    "name": "ศูนย์ต่อต้านข่าวปลอม",
+    "group": "antifakenewscenter",
+    "note": "ดำเนินการโดยกระทรวงดิจิทัลเพื่อเศรษฐกิจและสังคม (ดีอี) เป็นหน่วยงานของรัฐ ควรเทียบกับแหล่งอื่นเมื่อเรื่องนั้นเกี่ยวข้องกับรัฐบาลเอง",
+    "basisUrl": "https://www.antifakenewscenter.com/",
+    "checked": "2026-12-07",
+    "role": "factcheck"
+  },
+  "thestandard.co": {
+    "kind": "private",
+    "name": "THE STANDARD",
+    "group": "thestandard",
+    "note": "สำนักข่าวเอกชนเชิงพาณิชย์ เปิดตัวปี 2560 ผู้ถือหุ้นตอนเปิดตัวเป็นบุคคลธรรมดาและบริษัทเอกชน ไม่มีหน่วยงานรัฐ ข้อมูลนี้ยังไม่ได้ตรวจกับทะเบียนบริษัทฉบับปัจจุบัน",
+    "basisUrl": "https://www.blockdit.com/posts/5d7c97c58bc49552f8c5d915",
+    "checked": "2026-12-07"
+  },
+  "prachatai.com": {
+    "kind": "independent",
+    "name": "ประชาไท",
+    "group": "prachatai",
+    "note": "เว็บข่าวไม่แสวงกำไร จดทะเบียนเป็นมูลนิธิตั้งแต่ปี 2549 (มูลนิธิสื่อเพื่อการศึกษาของชุมชน) รายได้จากเงินบริจาคผู้อ่าน และในอดีตมีทุนสนับสนุนจากมูลนิธิต่างประเทศ ตามที่หน้าประวัติระบุ",
+    "basisUrl": "https://prachataienglish.com/about/prachatai",
+    "checked": "2026-12-07"
+  },
+  "isranews.org": {
+    "kind": "independent",
+    "name": "สำนักข่าวอิศรา",
+    "group": "isranews",
+    "note": "พัฒนามาจากศูนย์ข่าวอิศราที่สมาคมนักข่าวนักหนังสือพิมพ์แห่งประเทศไทยตั้งขึ้นในปี 2548 และสถาบันอิศรา ตามที่หน้า about us ระบุ ไม่ได้ตรวจแหล่งทุนปัจจุบัน",
+    "basisUrl": "https://www.isranews.org/about-us.html",
+    "checked": "2026-12-07"
+  },
+  "mcot.net": {
+    "kind": "state",
+    "name": "อสมท (สำนักข่าวไทย)",
+    "group": "mcot",
+    "note": "บริษัท อสมท จำกัด (มหาชน) เป็นรัฐวิสาหกิจ กระทรวงการคลังถือหุ้น 65.80% และธนาคารออมสิน 11.48% ตามที่เว็บนักลงทุนของ อสมท ระบุ สำนักข่าวไทย (TNA) เป็นหน่วยงานของ อสมท",
+    "basisUrl": "https://investor.mcot.net/en/corporate-info/business-overview",
+    "checked": "2026-12-07"
+  },
+  "thairath.co.th": {
+    "kind": "private",
+    "name": "ไทยรัฐ",
+    "group": "thairath",
+    "note": "ผู้จัดพิมพ์คือ บริษัท วัชรพล จำกัด (VACHARAPHOL CO.,LTD.) ตามหน้าติดต่อของไทยรัฐ ข้อมูลผู้ถือหุ้นไม่ได้ตรวจกับทะเบียนบริษัท",
+    "basisUrl": "https://www.thairath.co.th/contact/indexEn",
+    "checked": "2026-12-07"
+  },
+  "matichon.co.th": {
+    "kind": "private",
+    "name": "มติชน",
+    "group": "matichon",
+    "note": "ดำเนินการโดย บริษัท มติชน จำกัด (มหาชน) บริษัทเอกชนที่จดทะเบียนเป็นบริษัทมหาชน ตามส่วนท้ายหน้าแรกของเว็บ",
+    "basisUrl": "https://www.matichon.co.th/",
+    "checked": "2026-12-07"
+  },
+  "bangkokpost.com": {
+    "kind": "private",
+    "name": "Bangkok Post",
+    "group": "bangkokpost",
+    "note": "ดำเนินการโดย Bangkok Post Public Company Limited บริษัทเอกชนมหาชน ตามส่วนท้ายของเว็บ",
+    "basisUrl": "https://www.bangkokpost.com/",
+    "checked": "2026-12-07"
+  }
+}
