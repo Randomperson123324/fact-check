@@ -20,7 +20,18 @@ python serve.py
 
 รายละเอียด ข้อจำกัด และทะเบียนเจ้าของสื่อ: [docs/factcheck-compare.md](docs/factcheck-compare.md)
 
-## Deploy
+## Deploy บน Vercel
+
+1. ที่ vercel.com กด Add New → Project แล้วเลือก repo นี้ ไม่ต้องแก้ค่า build (อ่านจาก `vercel.json`)
+2. ใน Environment Variables ใส่ `TAVILY_API_KEY` และ `GEMINI_API_KEY` แล้วกด Deploy
+3. เปิด `https://<โดเมน>/api/status` ต้องเห็น `"live": true` และ `"outlets"` มากกว่า 0
+
+โดเมน `*.vercel.app` ของโปรเจกต์ใช้ได้เลย ถ้าใช้โดเมนของตัวเอง หรือกดวิเคราะห์แล้วขึ้น "ไม่อนุญาตโฮสต์นี้"
+ให้เพิ่ม `PRISM_ALLOWED_HOSTS=โดเมนนั้น` แล้ว deploy ใหม่
+
+**บน Vercel โควตา `PRISM_DAILY_CAP` เชื่อถือไม่ได้** เพราะนับในหน่วยความจำของแต่ละ instance และเริ่มใหม่เมื่อ instance ถูกสร้างใหม่
+
+## Deploy บนเซิร์ฟเวอร์ที่รัน Python
 
 คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่า (`.env` ไม่ถูก commit) บนบริการโฮสต์ให้ตั้งตัวแปรชื่อเดียวกันในหน้าตั้งค่าแทน
 

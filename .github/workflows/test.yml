@@ -9,5 +9,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest -v
-      - run: python -m compileall -q serve.py factcheck_core.py
+      - run: python -m compileall -q serve.py factcheck_core.py api
       - run: node --check web/check.js && node --check web/tools.js && node --check web/theme.js && node --check web/prefs.js
