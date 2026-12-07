@@ -1,7 +1,8 @@
 """Local server for the news check page: static files from web/ and the check API.
 
-The API keys are read from this process's environment and never reach the browser.
+The API keys are read from this process's environment (or a local .env file) and never reach the browser.
     python serve.py [--port 8769]
+Settings are listed in .env.example.
 """
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,11 +11,36 @@ import gzip
 import io
 import json
 import logging
+import os
 from urllib.parse import urlsplit
 
-import factcheck_core
+
+def load_env(path):
+    """NAME=value lines from a .env file. A variable already set in the environment wins."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        name, sep, value = line.strip().partition("=")
+        name, value = name.strip(), value.strip().strip('"').strip("'")
+        if sep and value and name and not name.startswith("#"):
+            os.environ.setdefault(name, value)
+
+
+# only when run as the server, so tests never pick up real keys; before the import, which reads some settings once
+if __name__ == "__main__":
+    load_env(Path(__file__).with_name(".env"))
+
+import factcheck_core  # noqa: E402
 
 API_POSTS = ("/api/analyze", "/api/check", "/api/compare")
+
+
+def allowed_hosts(port):
+    """Loopback, plus the public names listed in PRISM_ALLOWED_HOSTS."""
+    extra = (h.strip().lower() for h in os.environ.get("PRISM_ALLOWED_HOSTS", "").split(","))
+    return (f"127.0.0.1:{port}", f"localhost:{port}", *(h for h in extra if h))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -67,13 +93,13 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
-        """The check calls paid APIs with the server's keys, so only a loopback Host is accepted."""
+        """The check calls paid APIs with the server's keys, so only a known Host is accepted."""
         path = urlsplit(self.path).path
         if path not in API_POSTS:
             self.send_json({"error": "Not found"}, 404)
             return
         port = self.server.server_address[1]
-        status, obj = factcheck_core.handle_post(path, self.headers, self.rfile, (f"127.0.0.1:{port}", f"localhost:{port}"))
+        status, obj = factcheck_core.handle_post(path, self.headers, self.rfile, allowed_hosts(port))
         self.send_json(obj, status)
 
     def end_headers(self):
@@ -83,11 +109,11 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--port", type=int, default=8769)
-    p.add_argument("--host", default="127.0.0.1", help="Bind address. Loopback by default")
+    p.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8769))
+    p.add_argument("--host", default=os.environ.get("PRISM_HOST") or "127.0.0.1", help="Bind address. Loopback by default")
     args = p.parse_args()
     if args.host not in ("127.0.0.1", "localhost", "::1"):
-        logging.warning("Binding to %s: there is no authentication. Others who can reach this port can read the page, "
-                        "and anything that gets past the Host check spends your API quota.", args.host)
+        logging.warning("Binding to %s: there is no login. Anyone who can reach this server can spend your API quota, "
+                        "up to PRISM_DAILY_CAP checks a day.", args.host)
     print(f"http://127.0.0.1:{args.port}/")
     ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()

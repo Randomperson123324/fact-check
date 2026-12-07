@@ -20,6 +20,16 @@ python serve.py
 
 รายละเอียด ข้อจำกัด และทะเบียนเจ้าของสื่อ: [docs/factcheck-compare.md](docs/factcheck-compare.md)
 
+## Deploy
+
+คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่า (`.env` ไม่ถูก commit) บนบริการโฮสต์ให้ตั้งตัวแปรชื่อเดียวกันในหน้าตั้งค่าแทน
+
+ต้องมี: `TAVILY_API_KEY`, `GEMINI_API_KEY`, `PRISM_HOST=0.0.0.0`, `PRISM_ALLOWED_HOSTS=โดเมนของคุณ`
+คำสั่งเริ่ม: `python serve.py`
+
+เว็บนี้ไม่มีระบบล็อกอิน ใครเปิดได้ก็ใช้โควตาคีย์ของคุณได้ จำกัดด้วย `PRISM_DAILY_CAP` (รวมทุกคน ต่อวัน)
+`serve.py` เป็นเซิร์ฟเวอร์พื้นฐานของ Python เหมาะกับเดโม ให้วางไว้หลัง HTTPS ของบริการโฮสต์
+
 ## ทดสอบ
 
 ```

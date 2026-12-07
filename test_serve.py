@@ -2,6 +2,7 @@
 import http.client
 import json
 import os
+import tempfile
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -71,6 +72,27 @@ class Server(unittest.TestCase):
         self.assertTrue(out["demo"])
         self.assertIn("check", out)
         self.assertIn("compare", out)
+
+    def test_a_listed_public_host_is_accepted(self):
+        body = json.dumps({"text": "x" * 40}).encode()
+        headers = {"Host": "check.example.com", "Content-Type": "application/json"}
+        with mock.patch.object(serve.factcheck_core, "have_key", return_value=False):
+            self.assertEqual(self.request("POST", "/api/analyze", body=body, headers=headers)[0], 403)
+            with mock.patch.dict(os.environ, {"PRISM_ALLOWED_HOSTS": " Check.Example.com , "}):
+                self.assertEqual(self.request("POST", "/api/analyze", body=body, headers=headers)[0], 200)
+
+
+class EnvFile(unittest.TestCase):
+    def test_reads_values_without_overriding(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PRISM_T_KEPT": "from-environment"}):
+            path = os.path.join(d, ".env")
+            with open(path, "w", encoding="utf-8-sig") as f:
+                f.write('# note\nPRISM_T_NEW="a=b"\nPRISM_T_KEPT=from-file\nPRISM_T_EMPTY=\n')
+            serve.load_env(path)
+            self.assertEqual(os.environ["PRISM_T_NEW"], "a=b")
+            self.assertEqual(os.environ["PRISM_T_KEPT"], "from-environment")
+            self.assertNotIn("PRISM_T_EMPTY", os.environ)
+        serve.load_env(os.path.join(d, "missing"))
 
 
 if __name__ == "__main__":
